@@ -1,0 +1,631 @@
+﻿<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Silsilah — Pencatat Silsilah Keluarga</title>
+  <meta name="description" content="Buat dan kelola silsilah keluarga Anda. Simpan secara lokal, ekspor, dan bagikan dengan mudah.">
+  <meta name="theme-color" content="#6B8F7A">
+  <meta name="color-scheme" content="light">
+  <meta name="application-name" content="Silsilah">
+  <meta name="robots" content="index,follow">
+  <meta property="og:title" content="Silsilah — Pencatat Silsilah Keluarga">
+  <meta property="og:description" content="Buat dan kelola silsilah keluarga Anda. Data disimpan lokal di browser, bisa ekspor/impor JSON dan PDF.">
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="id_ID">
+  <meta name="twitter:card" content="summary">
+  <meta name="twitter:title" content="Silsilah — Pencatat Silsilah Keluarga">
+  <meta name="twitter:description" content="Buat dan kelola silsilah keluarga secara lokal, cepat, dan mudah dibagikan.">
+  <link rel="icon" href="assets/icons/favicon.svg" type="image/svg+xml">
+  <link rel="apple-touch-icon" href="assets/icons/apple-touch-icon.png">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+  <meta name="apple-mobile-web-app-status-bar-style" content="default">
+  <meta name="apple-mobile-web-app-title" content="Silsilah">
+  <meta name="mobile-web-app-capable" content="yes">
+  <link rel="manifest" href="site.webmanifest">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=DM+Sans:ital,opsz,wght@0,9..40,400;0,9..40,500;0,9..40,600;0,9..40,700&family=Source+Serif+4:opsz,wght@8..60,600;8..60,700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="assets/css/styles.css">
+</head>
+<body>
+  <div class="page-bg" aria-hidden="true">
+    <span class="bg-ring bg-ring-a"></span>
+    <span class="bg-ring bg-ring-b"></span>
+  </div>
+
+  <div class="app" id="app">
+    <!-- Sidebar / mobile drawer -->
+    <aside class="sidebar" id="sidebar">
+      <div class="sidebar-inner">
+        <div class="brand-block">
+          <div class="brand-mark" aria-hidden="true">
+            <svg width="28" height="28" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+              <circle cx="9" cy="7" r="2.25" stroke="#F3EEE8" stroke-width="1.4"/>
+              <circle cx="17" cy="9" r="1.75" stroke="#F3EEE8" stroke-width="1.4"/>
+              <circle cx="6.5" cy="16" r="1.75" stroke="#F3EEE8" stroke-width="1.4"/>
+              <path d="M10.8 8.6L15.2 9M8.2 9.1L7.2 14.1M10.5 15.2L14.8 11.2" stroke="#F3EEE8" stroke-width="1.3" stroke-linecap="round"/>
+              <circle cx="15.5" cy="16.5" r="1.75" stroke="#F3EEE8" stroke-width="1.4"/>
+            </svg>
+          </div>
+          <div class="brand-text">
+            <p class="brand-name">Silsilah</p>
+            <p class="brand-tag" data-i18n="brand.tag">Catatan keluarga Anda</p>
+          </div>
+          <button type="button" class="btn-icon sidebar-close" id="btnCloseSidebar" aria-label="Tutup menu" data-i18n-aria="sidebar.closeMenu">
+            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+          </button>
+        </div>
+
+        <div class="lang-picker">
+          <label class="lang-label" for="langSelect" id="langLabel" data-i18n="lang.label">Bahasa</label>
+          <select class="lang-select" id="langSelect" aria-label="Pilih bahasa">
+            <option value="id">Bahasa Indonesia</option>
+            <option value="ms">Bahasa Melayu</option>
+            <option value="en">English</option>
+            <option value="zh">中文</option>
+            <option value="ja">日本語</option>
+          </select>
+        </div>
+
+        <div class="sidebar-section">
+          <label class="field-label" for="treeNameInput" data-i18n="sidebar.treeName">Nama keluarga / silsilah</label>
+          <input type="text" id="treeNameInput" class="text-input text-input-soft" placeholder="Contoh: Keluarga Besar H. Ahmad" maxlength="80" data-i18n-placeholder="sidebar.treeNamePlaceholder">
+        </div>
+
+        <div class="sidebar-section sidebar-section-grow">
+          <div class="section-head">
+            <p class="section-title" data-i18n="sidebar.members">Anggota keluarga</p>
+            <span class="count-badge" id="memberCount">0</span>
+          </div>
+          <div class="search-wrap">
+            <svg class="search-icon" width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <circle cx="11" cy="11" r="6.5" stroke="currentColor" stroke-width="1.5"/>
+              <path d="M16 16L20 20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+            <input type="search" id="searchInput" class="text-input search-input" placeholder="Cari nama..." autocomplete="off" data-i18n-placeholder="sidebar.searchPlaceholder">
+          </div>
+          <div class="member-list" id="memberList" aria-label="Daftar anggota keluarga">
+            <!-- rendered by JS -->
+          </div>
+          <button type="button" class="btn-add-member" id="btnAddRoot" data-i18n-aria="sidebar.addMember" aria-label="Tambah anggota baru">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+              <path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+            </svg>
+            <span data-i18n="sidebar.addMember">Tambah anggota baru</span>
+          </button>
+        </div>
+
+        <div class="sidebar-section sidebar-section-footer">
+          <p class="section-title section-title-muted" data-i18n="sidebar.tools">Data</p>
+          <div class="data-actions">
+            <button type="button" class="btn-data" id="btnSettings" title="Atur tampilan" data-i18n-title="settings.title">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 8.5C10.067 8.5 8.5 10.067 8.5 12C8.5 13.933 10.067 15.5 12 15.5C13.933 15.5 15.5 13.933 15.5 12C15.5 10.067 13.933 8.5 12 8.5Z" stroke="currentColor" stroke-width="1.5"/><path d="M4.75 12C4.75 11.32 4.85 10.66 5.04 10.04L3.4 8.9L4.9 6.3L6.76 7.08C7.7 6.12 8.92 5.45 10.28 5.17L10.5 3.25H13.5L13.72 5.17C15.08 5.45 16.3 6.12 17.24 7.08L19.1 6.3L20.6 8.9L18.96 10.04C19.15 10.66 19.25 11.32 19.25 12C19.25 12.68 19.15 13.34 18.96 13.96L20.6 15.1L19.1 17.7L17.24 16.92C16.3 17.88 15.08 18.55 13.72 18.83L13.5 20.75H10.5L10.28 18.83C8.92 18.55 7.7 17.88 6.76 16.92L4.9 17.7L3.4 15.1L5.04 13.96C4.85 13.34 4.75 12.68 4.75 12Z" stroke="currentColor" stroke-width="1.2" stroke-linejoin="round"/></svg>
+              <span data-i18n="settings.title">Pengaturan tampilan</span>
+            </button>
+            <button type="button" class="btn-data" id="btnExportJson" title="Simpan data sebagai file JSON">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 3V14M12 14L8.5 10.5M12 14L15.5 10.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span data-i18n="sidebar.exportJson">Ekspor JSON</span>
+            </button>
+            <button type="button" class="btn-data" id="btnImportJson" title="Muat data dari file JSON">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 15V4M12 4L8.5 7.5M12 4L15.5 7.5" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M5 18H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+              <span data-i18n="sidebar.importJson">Impor JSON</span>
+            </button>
+            <button type="button" class="btn-data" id="btnExportPdf" title="Unduh silsilah sebagai PDF">
+              <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M7 3.75H14.25L18.25 7.75V20.25H7V3.75Z" stroke="currentColor" stroke-width="1.4"/><path d="M14.25 3.75V7.75H18.25" stroke="currentColor" stroke-width="1.4"/><path d="M9.5 13.5H15.5M9.5 16.5H13.5" stroke="currentColor" stroke-width="1.3" stroke-linecap="round"/></svg>
+              <span data-i18n="sidebar.print">Ekspor PDF</span>
+            </button>
+          </div>
+          <input type="file" id="importFileInput" accept=".json,application/json" class="sr-only" tabindex="-1" aria-hidden="true">
+          <p class="storage-note">
+            <svg width="13" height="13" viewBox="0 0 24 24" fill="none" aria-hidden="true" style="vertical-align:-2px; flex-shrink:0;"><path d="M12 3L19 6V11C19 15.4 16.2 18.9 12 20C7.8 18.9 5 15.4 5 11V6L12 3Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/></svg>
+            <span data-i18n="sidebar.localNote">Data tersimpan di perangkat ini (local). Gunakan ekspor untuk cadangan.</span>
+          </p>
+        </div>
+      </div>
+    </aside>
+
+    <div class="sidebar-scrim" id="sidebarScrim" aria-hidden="true"></div>
+    <!-- Main content -->
+    <div class="main-wrap">
+      <header class="topbar">
+        <button type="button" class="mobile-menu-btn" id="btnOpenSidebar" aria-label="Buka daftar anggota" aria-controls="sidebar" aria-expanded="false" data-i18n-aria="topbar.menu">
+          <svg width="22" height="22" viewBox="0 0 24 24" fill="none" aria-hidden="true">
+            <path d="M4 7H20M4 12H20M4 17H20" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+          </svg>
+        </button>
+        <div class="topbar-title-wrap">
+          <p class="topbar-kicker" data-i18n="topbar.kicker">Silsilah keluarga</p>
+          <h1 class="topbar-title" id="topbarTitle">Keluarga Saya</h1>
+        </div>
+        <div class="topbar-actions">
+          <button type="button" class="btn-top" id="btnSetFocusRoot" title="Lihat dari akar keluarga" data-i18n-title="topbar.home">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 10.5L12 4L20 10.5V20H14.5V14.5H9.5V20H4V10.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+            <span class="btn-top-text" data-i18n="topbar.homeLabel">Tampilan awal</span>
+          </button>
+        </div>
+      </header>
+
+      <main class="main" id="main">
+        <!-- Welcome / onboarding (first visit) -->
+        <section class="welcome-card" id="welcomeCard" hidden aria-labelledby="welcomeTitle">
+          <div class="welcome-card-head">
+            <div>
+              <p class="panel-kicker" data-i18n="welcome.kicker">Panduan awal</p>
+              <h2 class="panel-title" id="welcomeTitle" data-i18n="welcome.title">Selamat datang di Silsilah</h2>
+              <p class="relations-hint" data-i18n="welcome.desc">Mulai catat silsilah keluarga Anda dalam beberapa langkah mudah.</p>
+            </div>
+            <button type="button" class="btn-icon-close" id="btnDismissWelcome" aria-label="Tutup panduan" data-i18n-aria="welcome.dismiss" data-i18n-title="welcome.dismiss">
+              <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+            </button>
+          </div>
+          <ol class="welcome-steps">
+            <li class="welcome-step"><span class="welcome-step-num">1</span><div><p class="welcome-step-title" data-i18n="welcome.step1Title">Tambah anggota pertama</p><p class="welcome-step-text" data-i18n="welcome.step1Text">Klik “Tambah anggota baru” lalu isi nama dan detail dasar.</p></div></li>
+            <li class="welcome-step"><span class="welcome-step-num">2</span><div><p class="welcome-step-title" data-i18n="welcome.step2Title">Hubungkan relasi</p><p class="welcome-step-text" data-i18n="welcome.step2Text">Dari orang yang dipilih, tambahkan orang tua, pasangan, anak, atau saudara.</p></div></li>
+            <li class="welcome-step"><span class="welcome-step-num">3</span><div><p class="welcome-step-title" data-i18n="welcome.step3Title">Jelajahi peta</p><p class="welcome-step-text" data-i18n="welcome.step3Text">Klik kartu di peta untuk pindah fokus, lalu gunakan zoom/geser untuk melihat cabang keluarga.</p></div></li>
+          </ol>
+          <div class="welcome-actions">
+            <button type="button" class="btn-primary" id="btnWelcomeStart" data-i18n="welcome.start">Mulai tambah anggota</button>
+            <button type="button" class="btn-ghost" id="btnWelcomeLater" data-i18n="welcome.later">Nanti saja</button>
+          </div>
+          <p class="welcome-note" data-i18n="welcome.note">Tip: data tersimpan otomatis di perangkat ini. Gunakan Ekspor JSON untuk cadangan.</p>
+        </section>
+
+        <!-- Focus person card -->
+        <section class="focus-panel" aria-labelledby="focusHeading">
+          <div class="focus-panel-head">
+            <div>
+              <p class="panel-kicker" data-i18n="focus.kicker">Fokus saat ini</p>
+              <h2 class="panel-title" id="focusHeading" data-i18n="focus.title">Anggota keluarga</h2>
+            </div>
+            <div class="focus-panel-actions">
+              <button type="button" class="btn-secondary" id="btnEditPerson">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M4 20H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><path d="M15.5 4.5L19 8L9 18H5.5V14.5L15.5 4.5Z" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/></svg>
+                <span data-i18n="focus.edit">Ubah</span>
+              </button>
+              <button type="button" class="btn-secondary btn-secondary-danger" id="btnDeletePerson">
+                <svg width="15" height="15" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 7L7 20H17L18 7" stroke="currentColor" stroke-width="1.5" stroke-linejoin="round"/><path d="M9 7V5H15V7" stroke="currentColor" stroke-width="1.5"/><path d="M4 7H20" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="focus.delete">Hapus</span>
+              </button>
+            </div>
+          </div>
+
+          <div class="focus-card" id="focusCard">
+            <div class="focus-avatar" id="focusAvatar" aria-hidden="true">
+              <span id="focusInitial">?</span>
+            </div>
+            <div class="focus-info">
+              <div class="focus-name-row">
+                <p class="focus-name" id="focusName">Belum ada anggota</p>
+                <span class="focus-badge" id="focusGenderBadge"></span>
+              </div>
+              <p class="focus-meta" id="focusMeta">Tambahkan anggota keluarga untuk memulai.</p>
+              <div class="focus-note-wrap" id="focusNoteWrap">
+                <p class="focus-note-label" data-i18n="form.note">Catatan</p>
+                <p class="focus-note" id="focusNote"></p>
+              </div>
+            </div>
+          </div>
+
+          <div class="quick-add">
+            <p class="quick-add-label"><span data-i18n="focus.addRelation">Tambah hubungan untuk</span> <strong id="quickAddName">orang ini</strong>:</p>
+            <div class="quick-add-buttons">
+              <button type="button" class="btn-chip" id="btnAddParent">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="focus.parent">Orang tua</span>
+              </button>
+              <button type="button" class="btn-chip" id="btnAddSpouse">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="focus.spouse">Pasangan</span>
+              </button>
+              <button type="button" class="btn-chip" id="btnAddChild">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="focus.child">Anak</span>
+              </button>
+              <button type="button" class="btn-chip" id="btnAddSibling">
+                <svg width="14" height="14" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M12 5V19M5 12H19" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                <span data-i18n="focus.sibling">Saudara</span>
+              </button>
+            </div>
+          </div>
+        </section>
+
+        <!-- Structure map -->
+        <section class="map-panel" aria-labelledby="mapHeading">
+          <div class="map-panel-head map-panel-head-row">
+            <div>
+              <p class="panel-kicker" data-i18n="map.kicker">Peta struktur</p>
+              <h2 class="panel-title" id="mapHeading" data-i18n="map.title">Peta silsilah</h2>
+              <p class="relations-hint" data-i18n="map.hint">Klik kartu untuk memindahkan fokus. Gunakan scroll/pinch untuk zoom, dan seret untuk menggeser peta.</p>
+            </div>
+            <div class="map-controls" aria-label="Kontrol peta">
+              <button type="button" class="btn-map-ctrl" id="btnMapZoomOut" aria-label="Perkecil peta" title="Perkecil">−</button>
+              <button type="button" class="btn-map-ctrl btn-map-ctrl-wide" id="btnMapZoomReset" aria-label="Reset zoom peta" title="Reset zoom"><span id="mapZoomLabel">100%</span></button>
+              <button type="button" class="btn-map-ctrl" id="btnMapZoomIn" aria-label="Perbesar peta" title="Perbesar">+</button>
+              <button type="button" class="btn-map-ctrl btn-map-ctrl-fit" id="btnMapFit" aria-label="Sesuaikan peta" title="Muatkan ke tampilan" data-i18n="map.fit" data-i18n-title="map.fit">Muat</button>
+              <button type="button" class="btn-map-ctrl btn-map-ctrl-fit" id="btnMapFullscreen" aria-label="Layar penuh peta" title="Layar penuh" aria-pressed="false" data-i18n="map.fullscreen">Layar penuh</button>
+            </div>
+          </div>
+          <div class="map-quick-toggles" aria-label="Tampilan peta cepat">
+            <span class="map-quick-label" data-i18n="map.show">Tampilkan:</span>
+            <button type="button" class="map-toggle" id="mapToggleSpouses" data-map-toggle="showSpouses" aria-pressed="true" data-i18n="map.spouses">Pasangan</button>
+            <button type="button" class="map-toggle" id="mapToggleSiblings" data-map-toggle="showSiblings" aria-pressed="true" data-i18n="map.siblings">Saudara</button>
+            <button type="button" class="map-toggle" id="mapToggleDescendants" data-map-toggle="showDescendants" aria-pressed="true" data-i18n="map.descendants">Keturunan</button>
+            <button type="button" class="map-toggle" id="mapToggleGrandparents" data-map-toggle="showGrandparents" aria-pressed="true" data-i18n="map.grandparents">Kakek/Nenek</button>
+            <button type="button" class="map-toggle" id="mapToggleSpouseParents" data-map-toggle="showSpouseParents" aria-pressed="false" data-i18n="map.spouseParents">Orang tua pasangan</button>
+          </div>
+          <div class="tree-map-viewport" id="treeMapViewport" aria-label="Area peta silsilah">
+            <div class="tree-map" id="treeMap" aria-label="Peta struktur keluarga" tabindex="0">
+              <!-- rendered by JS -->
+            </div>
+          </div>
+          <p class="map-note" id="mapNote" data-i18n="map.noteDefault"></p>
+        </section>
+
+        <!-- Relations view -->
+        <section class="relations-panel" aria-labelledby="relationsHeading">
+          <div class="relations-panel-head">
+            <div>
+              <p class="panel-kicker" data-i18n="relations.kicker">Silsilah dari sudut pandang</p>
+              <h2 class="panel-title" id="relationsHeading" data-i18n="relations.title">Hubungan keluarga</h2>
+            </div>
+            <p class="relations-hint" data-i18n="relations.hint">Klik nama mana pun untuk menjadikannya fokus.</p>
+          </div>
+
+          <div class="relations-grid">
+            <div class="relation-group" id="groupParents">
+              <div class="relation-group-head">
+                <div class="relation-group-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M12 7V17M7 12H17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round" opacity="0"/><path d="M8 10L12 6L16 10" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 7V18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <h3 class="relation-group-title" data-i18n="relations.parents">Orang tua</h3>
+                  <p class="relation-group-sub">Ayah / Ibu / Orang tua</p>
+                </div>
+              </div>
+              <div class="relation-list" id="listParents"></div>
+              <button type="button" class="btn-inline-add" data-add="parent">
+                <span class="btn-inline-add-plus" aria-hidden="true">+</span> <span data-i18n="focus.addParent">Tambah orang tua</span>
+              </button>
+            </div>
+
+            <div class="relation-group" id="groupSpouses">
+              <div class="relation-group-head">
+                <div class="relation-group-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8.5 7.5C7.1 7.5 6 8.7 6 10.2C6 12.6 8.2 14.2 10.5 16.5C12.8 14.2 15 12.6 15 10.2C15 8.7 13.9 7.5 12.5 7.5C11.7 7.5 11 7.9 10.5 8.5C10 7.9 9.3 7.5 8.5 7.5Z" stroke="currentColor" stroke-width="1.4" stroke-linejoin="round"/><path d="M15.5 8.5C16.9 8.5 18 9.7 18 11.2C18 13.2 16.4 14.6 14.5 16.3" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <h3 class="relation-group-title" data-i18n="relations.spouses">Pasangan</h3>
+                  <p class="relation-group-sub" data-i18n="relations.spousesSub">Suami / Istri</p>
+                </div>
+              </div>
+              <div class="relation-list" id="listSpouses"></div>
+              <button type="button" class="btn-inline-add" data-add="spouse">
+                <span class="btn-inline-add-plus" aria-hidden="true">+</span> <span data-i18n="focus.addSpouse">Tambah pasangan</span>
+              </button>
+            </div>
+
+            <div class="relation-group" id="groupSiblings">
+              <div class="relation-group-head">
+                <div class="relation-group-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><circle cx="8" cy="9" r="2" stroke="currentColor" stroke-width="1.4"/><circle cx="16" cy="9" r="2" stroke="currentColor" stroke-width="1.4"/><path d="M5 17C5 15.3 6.3 14 8 14C9.1 14 10.1 14.6 10.6 15.5" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/><path d="M13.4 15.5C13.9 14.6 14.9 14 16 14C17.7 14 19 15.3 19 17" stroke="currentColor" stroke-width="1.4" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <h3 class="relation-group-title" data-i18n="relations.siblings">Saudara</h3>
+                  <p class="relation-group-sub" data-i18n="relations.siblingsSub">Kakak / Adik</p>
+                </div>
+              </div>
+              <div class="relation-list" id="listSiblings"></div>
+              <button type="button" class="btn-inline-add" data-add="sibling">
+                <span class="btn-inline-add-plus" aria-hidden="true">+</span> <span data-i18n="focus.addSibling">Tambah saudara</span>
+              </button>
+            </div>
+
+            <div class="relation-group" id="groupChildren">
+              <div class="relation-group-head">
+                <div class="relation-group-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M8 14L12 10L16 14" stroke="currentColor" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/><path d="M12 11V18" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/></svg>
+                </div>
+                <div>
+                  <h3 class="relation-group-title" data-i18n="relations.children">Anak</h3>
+                  <p class="relation-group-sub" data-i18n="relations.childrenSub">Putra / Putri</p>
+                </div>
+              </div>
+              <div class="relation-list" id="listChildren"></div>
+              <button type="button" class="btn-inline-add" data-add="child">
+                <span class="btn-inline-add-plus" aria-hidden="true">+</span> <span data-i18n="focus.addChild">Tambah anak</span>
+              </button>
+            </div>
+
+            <div class="relation-group relation-group-wide" id="groupCustom">
+              <div class="relation-group-head">
+                <div class="relation-group-icon" aria-hidden="true">
+                  <svg width="18" height="18" viewBox="0 0 24 24" fill="none"><path d="M7 7H17M7 12H17M7 17H13" stroke="currentColor" stroke-width="1.5" stroke-linecap="round"/><circle cx="17" cy="17" r="2.5" stroke="currentColor" stroke-width="1.4"/></svg>
+                </div>
+                <div>
+                  <h3 class="relation-group-title" data-i18n="relations.custom">Relasi khusus</h3>
+                  <p class="relation-group-sub" data-i18n="relations.customSub">Contoh: dibesarkan oleh, wali, tinggal bersama</p>
+                </div>
+              </div>
+              <div class="relation-list" id="listCustom"></div>
+              <button type="button" class="btn-inline-add" id="btnAddCustomRel">
+                <span class="btn-inline-add-plus" aria-hidden="true">+</span> <span data-i18n="relations.addCustom">Tambah relasi khusus</span>
+              </button>
+            </div>
+          </div>
+        </section>
+      </main>
+
+      <footer class="site-footer">
+        <p class="footer-left"><span class="footer-brand">Silsilah</span> <span class="footer-sep" aria-hidden="true">·</span> <span class="footer-muted" data-i18n="footer.tag">Pencatat silsilah keluarga</span></p>
+        <p class="footer-right"><span data-i18n="footer.noteShort">Data disimpan di perangkat Anda.</span> <button type="button" class="footer-link" id="btnAbout" data-i18n="topbar.about">Tentang</button></p>
+      </footer>
+    </div>
+  </div>
+  <!-- Modal: Add/Edit person -->
+  <div class="modal-overlay" id="personModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="personModalTitle">
+    <div class="modal modal-form">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker" id="personModalKicker" data-i18n="modal.member">Anggota keluarga</p>
+          <h2 class="modal-title" id="personModalTitle" data-i18n="modal.addMember">Tambah anggota</h2>
+        </div>
+        <button type="button" class="btn-icon-close" id="btnClosePersonModal" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form class="modal-body" id="personForm" novalidate>
+        <input type="hidden" id="personId">
+        <input type="hidden" id="personRelationType">
+        <input type="hidden" id="personRelationAnchor">
+
+        <div class="form-row">
+          <label class="field-label" for="personName"><span data-i18n="form.name">Nama</span> <span class="req">*</span></label>
+          <input type="text" id="personName" class="text-input" placeholder="Nama lengkap" data-i18n-placeholder="form.namePlaceholder" required maxlength="100" autocomplete="off">
+        </div>
+
+        <div class="form-row">
+          <span class="field-label" id="genderLabel" data-i18n="form.gender">Jenis kelamin</span>
+          <div class="segmented" role="radiogroup" aria-labelledby="genderLabel">
+            <label class="segmented-option">
+              <input type="radio" name="personGender" value="male" class="segmented-input">
+              <span class="segmented-label" data-i18n="form.genderMale">Laki-laki</span>
+            </label>
+            <label class="segmented-option">
+              <input type="radio" name="personGender" value="female" class="segmented-input">
+              <span class="segmented-label" data-i18n="form.genderFemale">Perempuan</span>
+            </label>
+            <label class="segmented-option">
+              <input type="radio" name="personGender" value="unknown" class="segmented-input" checked>
+              <span class="segmented-label" data-i18n="form.genderUnknown">Belum diisi</span>
+            </label>
+          </div>
+        </div>
+
+        <div class="form-row form-row-2">
+          <div>
+            <label class="field-label" for="personOrder"><span data-i18n="form.order">Urutan (anak/saudara ke-)</span> <span class="field-optional" data-i18n="form.optional">(opsional)</span></label>
+            <input type="number" id="personOrder" class="text-input" placeholder="Contoh: 1" data-i18n-placeholder="form.orderPlaceholder" min="1" max="99" inputmode="numeric">
+          </div>
+          <div>
+            <label class="field-label" for="personBirth"><span data-i18n="form.birth">Tahun lahir</span> <span class="field-optional" data-i18n="form.optional">(opsional)</span></label>
+            <input type="text" id="personBirth" class="text-input" placeholder="Contoh: 1965" data-i18n-placeholder="form.birthPlaceholder" maxlength="20" autocomplete="off">
+          </div>
+        </div>
+
+        <div class="form-row">
+          <label class="field-label" for="personNote"><span data-i18n="form.note">Catatan kecil</span> <span class="field-optional" data-i18n="form.optional">(opsional)</span></label>
+          <textarea id="personNote" class="text-input text-area" rows="3" placeholder="Contoh: Alamat, no. telepon, atau catatan lain..." maxlength="500" data-i18n-placeholder="form.notePlaceholder"></textarea>
+          <p class="field-hint" data-i18n="form.noteHint">Bisa diisi alamat, julukan, atau keterangan lain yang berguna.</p>
+        </div>
+
+        <div class="form-row" id="extraParentRow" hidden>
+          <label class="field-label" for="extraParentSelect"><span data-i18n="form.extraParent">Orang tua lainnya</span> <span class="field-optional" data-i18n="form.optional">(opsional)</span></label>
+          <select id="extraParentSelect" class="text-input select-input">
+            <option value="" data-i18n="form.noExtraParent">Tidak ada / pilih nanti</option>
+          </select>
+          <p class="field-hint" data-i18n="form.extraParentHint">Jika anak ini juga anak dari pasangan fokus, pilih pasangannya di sini.</p>
+        </div>
+
+        <p class="form-error" id="personFormError" role="alert" aria-live="polite"></p>
+
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" id="btnCancelPersonModal" data-i18n="modal.cancel">Batal</button>
+          <button type="submit" class="btn-primary" id="btnSavePerson" data-i18n="modal.save">Simpan</button>
+        </div>
+      </form>
+
+      <div class="link-existing" id="linkExistingWrap" hidden>
+        <div class="link-existing-divider">
+          <span data-i18n="form.linkExisting">atau hubungkan anggota yang sudah ada</span>
+        </div>
+        <div class="link-existing-row">
+          <label class="field-label" for="existingPersonSelect" data-i18n="form.selectExisting">Pilih anggota</label>
+          <div class="link-existing-controls">
+            <select id="existingPersonSelect" class="text-input select-input">
+              <option value="">Pilih nama...</option>
+            </select>
+            <button type="button" class="btn-secondary" id="btnLinkExisting" data-i18n="form.linkBtn">Hubungkan</button>
+          </div>
+          <p class="field-hint" data-i18n="form.linkExistingHint">Gunakan ini jika orangnya sudah ada di daftar, misalnya saat menghubungkan pasangan atau orang tua yang sama.</p>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Confirm -->
+  <div class="modal-overlay" id="confirmModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="confirmModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker" data-i18n="confirm.title">Konfirmasi</p>
+          <h2 class="modal-title" id="confirmModalTitle">Hapus anggota?</h2>
+        </div>
+        <button type="button" class="btn-icon-close" id="btnCloseConfirmModal" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <p class="confirm-message" id="confirmMessage">Tindakan ini tidak bisa dibatalkan.</p>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" id="btnCancelConfirm" data-i18n="modal.cancel">Batal</button>
+          <button type="button" class="btn-primary btn-danger" id="btnOkConfirm" data-i18n="modal.delete">Hapus</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: Custom Relation -->
+  <div class="modal-overlay" id="customRelModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="customRelModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker" data-i18n="relations.custom">Relasi khusus</p>
+          <h2 class="modal-title" id="customRelModalTitle" data-i18n="relations.addCustom">Tambah relasi khusus</h2>
+        </div>
+        <button type="button" class="btn-icon-close" id="btnCloseCustomRelModal" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <form class="modal-body" id="customRelForm" novalidate>
+        <input type="hidden" id="customRelId">
+        <div class="form-row">
+          <label class="field-label" for="customRelFrom" data-i18n="custom.from">Dari (fokus)</label>
+          <input type="text" id="customRelFrom" class="text-input" disabled>
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="customRelTo"><span data-i18n="custom.to">Ke anggota</span> <span class="req">*</span></label>
+          <select id="customRelTo" class="text-input select-input"></select>
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="customRelLabel"><span data-i18n="custom.label">Keterangan relasi</span> <span class="req">*</span></label>
+          <input type="text" id="customRelLabel" class="text-input" placeholder="Contoh: dibesarkan oleh, wali, tinggal bersama" maxlength="60" data-i18n-placeholder="custom.labelPlaceholder">
+        </div>
+        <div class="form-row">
+          <label class="field-label" for="customRelColor" data-i18n="custom.color">Warna benang</label>
+          <div class="color-row">
+            <input type="color" id="customRelColor" class="color-input" value="#B07C5A">
+            <div class="color-presets" id="customRelPresets">
+              <button type="button" class="color-preset" data-color="#B07C5A" style="--sw:#B07C5A" aria-label="Warna terakota"></button>
+              <button type="button" class="color-preset" data-color="#6B8F7A" style="--sw:#6B8F7A" aria-label="Warna hijau"></button>
+              <button type="button" class="color-preset" data-color="#7A86B0" style="--sw:#7A86B0" aria-label="Warna biru"></button>
+              <button type="button" class="color-preset" data-color="#B06A7A" style="--sw:#B06A7A" aria-label="Warna mawar"></button>
+              <button type="button" class="color-preset" data-color="#8A7A5A" style="--sw:#8A7A5A" aria-label="Warna coklat"></button>
+            </div>
+          </div>
+          <p class="field-hint" data-i18n="custom.colorHint">Warna ini dipakai untuk garis/penanda relasi khusus di peta.</p>
+        </div>
+        <p class="form-error" id="customRelError" role="alert" aria-live="polite"></p>
+        <div class="modal-foot">
+          <button type="button" class="btn-ghost" id="btnCancelCustomRel" data-i18n="modal.cancel">Batal</button>
+          <button type="submit" class="btn-primary" id="btnSaveCustomRel" data-i18n="custom.save">Simpan</button>
+        </div>
+      </form>
+    </div>
+  </div>
+
+  <!-- Modal: Settings -->
+  <div class="modal-overlay" id="settingsModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="settingsModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker" data-i18n="settings.kicker">Tampilan</p>
+          <h2 class="modal-title" id="settingsModalTitle">Pengaturan tampilan</h2>
+        </div>
+        <button type="button" class="btn-icon-close" id="btnCloseSettings" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="settings-group">
+          <p class="settings-group-title" data-i18n="settings.roleColors">Warna kartu relasi</p>
+          <p class="settings-group-desc" data-i18n="settings.roleColorsDesc">Atur warna label untuk tiap jenis hubungan. Perubahan diterapkan langsung.</p>
+          <div class="settings-color-grid">
+            <label class="settings-color-item"><span class="settings-color-label" data-i18n="relations.parents">Orang tua</span><input type="color" id="settingColorParent" class="color-input color-input-sm" value="#6E7F74"></label>
+            <label class="settings-color-item"><span class="settings-color-label" data-i18n="relations.spouses">Pasangan</span><input type="color" id="settingColorSpouse" class="color-input color-input-sm" value="#9B6A66"></label>
+            <label class="settings-color-item"><span class="settings-color-label" data-i18n="relations.siblings">Saudara</span><input type="color" id="settingColorSibling" class="color-input color-input-sm" value="#6F7A74"></label>
+            <label class="settings-color-item"><span class="settings-color-label" data-i18n="relations.children">Anak</span><input type="color" id="settingColorChild" class="color-input color-input-sm" value="#7A6A5A"></label>
+          </div>
+        </div>
+
+        <div class="settings-group">
+          <p class="settings-group-title" data-i18n="settings.displayOptions">Tampilan</p>
+          <label class="setting-toggle">
+            <span class="setting-toggle-text">
+              <span class="setting-toggle-label" data-i18n="settings.compact">Mode ringkas</span>
+              <span class="setting-toggle-desc" data-i18n="settings.compactDesc">Kurangi jarak agar peta lebih padat.</span>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="settingCompactMode" class="switch-input">
+              <span class="switch-ui" aria-hidden="true"></span>
+            </span>
+          </label>
+          <label class="setting-toggle">
+            <span class="setting-toggle-text">
+              <span class="setting-toggle-label" data-i18n="settings.showNotes">Tampilkan catatan</span>
+              <span class="setting-toggle-desc" data-i18n="settings.showNotesDesc">Sembunyikan catatan di kartu untuk tampilan lebih bersih.</span>
+            </span>
+            <span class="switch">
+              <input type="checkbox" id="settingShowNotes" class="switch-input" checked>
+              <span class="switch-ui" aria-hidden="true"></span>
+            </span>
+          </label>
+        </div>
+
+        <div class="modal-foot modal-foot-split">
+          <button type="button" class="btn-ghost" id="btnResetSettings" data-i18n="settings.reset">Reset default</button>
+          <button type="button" class="btn-primary" id="btnDoneSettings" data-i18n="settings.done">Selesai</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Modal: About -->
+  <div class="modal-overlay" id="aboutModal" role="dialog" aria-modal="true" aria-hidden="true" aria-labelledby="aboutModalTitle">
+    <div class="modal modal-sm">
+      <div class="modal-head">
+        <div>
+          <p class="modal-kicker" data-i18n="topbar.about">Tentang</p>
+          <h2 class="modal-title" id="aboutModalTitle" data-i18n="about.title">Silsilah</h2>
+        </div>
+        <button type="button" class="btn-icon-close" id="btnCloseAboutModal" aria-label="Tutup">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" aria-hidden="true"><path d="M6 6L18 18M18 6L6 18" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/></svg>
+        </button>
+      </div>
+      <div class="modal-body">
+        <div class="about-content">
+          <p data-i18n="about.desc"><strong>Silsilah</strong> adalah aplikasi sederhana untuk mencatat dan melihat silsilah keluarga. Data disimpan di browser perangkat Anda (local storage), jadi tetap privat dan bisa digunakan tanpa akun.</p>
+          <h3 class="about-subtitle" data-i18n="about.features">Yang bisa dilakukan</h3>
+          <ul class="about-list">
+            <li data-i18n="about.f1">Tambah/ubah/hapus anggota dan relasi keluarga.</li>
+            <li data-i18n="about.f2">Lihat peta silsilah interaktif (zoom, geser, layar penuh).</li>
+            <li data-i18n="about.f3">Ekspor/impor JSON untuk cadangan atau pindah perangkat.</li>
+            <li data-i18n="about.f4">Ekspor PDF (melalui cetak browser) dan instal sebagai aplikasi (PWA).</li>
+          </ul>
+          <p class="about-note" data-i18n="about.tip">Tips: lakukan ekspor JSON secara berkala untuk cadangan.</p>
+        </div>
+        <div class="modal-foot">
+          <button type="button" class="btn-primary" id="btnCloseAboutOk" data-i18n="modal.close">Tutup</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Toast -->
+  <div class="toast-wrap" id="toastWrap" aria-live="polite" aria-atomic="true"></div>
+
+  <script src="assets/js/i18n.js"></script>
+  <script src="assets/js/app.js"></script>
+  <script>
+    if ('serviceWorker' in navigator) {
+      window.addEventListener('load', function () {
+        navigator.serviceWorker.register('./sw.js').catch(function () { /* offline registration optional */ });
+      });
+    }
+  </script>
+</body>
+</html>
+
+
+
+
